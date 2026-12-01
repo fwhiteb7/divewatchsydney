@@ -1478,7 +1478,10 @@ function bestDiveWindow(dateKey, station='fort-denison', dd=null, site=null){
   // fmt helper — shared
   const fmt = dt => dt.toLocaleTimeString('en-AU',{timeZone:'Australia/Sydney',hour:'numeric',minute:'2-digit',hour12:true})
                       .replace(':00','').toLowerCase().replace(' ','');
-  const fmtH = h => { const d=new Date(2000,0,1,Math.floor(h),(h%1)*60|0); return fmt(d); };
+  // Format a Sydney decimal hour directly. (Building a Date from it used the
+  // viewer's own time zone, so anyone outside Sydney saw windows hours off.)
+  const fmtH = h => { const hr=Math.floor(h), m=(h%1)*60|0, h12=hr%12||12;
+    return h12+(m?':'+String(m).padStart(2,'0'):'')+(hr<12?'am':'pm'); };
   // Daylight clamp: don't suggest windows before first light (~30 min pre-sunrise)
   const sun=SUN[dateKey];
   const minStart=sun?Math.max(6,sun.riseH-0.5):6;

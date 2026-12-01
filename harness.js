@@ -532,6 +532,14 @@ try { (0,eval)(src + bridge); } catch(e){ errors.push('LOAD: '+e.stack); console
     assert(miss.length===0,'missing tide days: '+miss.slice(0,5));
   });
 
+  await T('dive windows are in Sydney time whatever the viewer\'s time zone', ()=>{
+    const {execFileSync}=require('child_process');
+    if(process.env.DWS_TZ_CHILD) return;
+    for(const tz of ['UTC','Asia/Singapore','America/Los_Angeles']){
+      const out=execFileSync(process.execPath,[__filename],{env:{...process.env,TZ:tz,DWS_TZ_CHILD:'1'},encoding:'utf8'});
+      assert(/ALL CHECKS PASSED/.test(out),'harness fails under TZ='+tz);
+    }
+  });
   if(errors.length){ console.log('\n=== '+errors.length+' FAILURE(S) ==='); process.exit(1); }
   console.log('\nALL CHECKS PASSED');
   process.exit(0);
